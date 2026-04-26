@@ -1,6 +1,6 @@
 {
   "name": "obsidian-table-beautifier",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Obsidian plugin that converts ASCII/Unicode box-drawing tables into Markdown tables",
   "main": "main.js",
   "scripts": {
