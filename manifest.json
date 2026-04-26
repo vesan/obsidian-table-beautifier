@@ -2,8 +2,8 @@
   "id": "table-beautifier",
   "name": "Table Beautifier",
   "version": "1.0.0",
-  "minAppVersion": "0.15.0",
-  "description": "Converts ASCII/Unicode box-drawing tables into Markdown tables.",
+  "minAppVersion": "1.4.0",
+  "description": "Converts ASCII/Unicode box-drawing tables into Markdown tables",
   "author": "Vesa Vänskä",
   "isDesktopOnly": false
 }
