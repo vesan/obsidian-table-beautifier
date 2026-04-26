@@ -23,8 +23,11 @@ export default class TableBeautifierPlugin extends Plugin {
     this.addCommand({
       id: "convert-table-to-markdown",
       name: "Convert table to Markdown",
-      editorCallback: (editor: Editor) => {
-        convertSelection(editor);
+      editorCheckCallback: (checking: boolean, editor: Editor) => {
+        const selection = editor.getSelection();
+        if (!selection || !looksLikeTable(selection)) return false;
+        if (!checking) convertSelection(editor);
+        return true;
       },
     });
 
