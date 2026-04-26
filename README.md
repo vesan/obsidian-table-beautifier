@@ -58,3 +58,22 @@ ln -s /path/to/obsidian-table-beautifier /path/to/vault/.obsidian/plugins/table-
 ## Installation
 
 Copy `main.js` and `manifest.json` into your vault's `.obsidian/plugins/table-beautifier/` directory, then enable the plugin in Settings.
+
+## Releasing
+
+1. Bump `version` in `manifest.json` and `package.json` (semver, e.g. `1.0.1`).
+2. Commit the bump:
+
+   ```sh
+   git commit -am "chore: release 1.0.1"
+   ```
+
+3. Build and tag. The tag must match `manifest.json` `version` exactly — no `v` prefix:
+
+   ```sh
+   npm run build
+   git tag 1.0.1
+   git push origin main 1.0.1
+   ```
+
+4. Create a GitHub release at the tag and attach `main.js` and `manifest.json` as individual asset files (not zipped).
