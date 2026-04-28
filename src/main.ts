@@ -19,7 +19,7 @@ function convertSelection(editor: Editor): void {
 }
 
 export default class TableBeautifierPlugin extends Plugin {
-  async onload() {
+  onload() {
     this.addCommand({
       id: "convert-table-to-markdown",
       name: "Convert table to Markdown",
