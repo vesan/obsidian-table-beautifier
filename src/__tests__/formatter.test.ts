@@ -87,6 +87,18 @@ describe("formatMarkdownTable", () => {
     expect(lines[3]).toContain("x        ");
   });
 
+  it("does not backtick a merged multiline cell containing spaces", () => {
+    const table: ParsedTable = {
+      headers: ["Surface", "Net change"],
+      rows: [["Per-template list", "fixed via ShowableScope"]],
+    };
+
+    const result = formatMarkdownTable(table);
+
+    expect(result).not.toContain("`fixed via ShowableScope`");
+    expect(result).toContain("fixed via ShowableScope");
+  });
+
   it("handles empty cells", () => {
     const table: ParsedTable = {
       headers: ["A", "B"],

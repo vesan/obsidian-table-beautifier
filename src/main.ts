@@ -1,21 +1,10 @@
 import { Editor, Menu, Plugin } from "obsidian";
-import { parseTable } from "./parser";
-import { formatMarkdownTable } from "./formatter";
+import { convertSelection } from "./convert";
 
 const TABLE_HINT = /[│┌┬┐├┼┤└┴┘─]/;
 
 function looksLikeTable(text: string): boolean {
   return TABLE_HINT.test(text) || /\+[-=]+\+/.test(text);
-}
-
-function convertSelection(editor: Editor): void {
-  const selection = editor.getSelection();
-  if (!selection) return;
-
-  const table = parseTable(selection);
-  if (!table) return;
-
-  editor.replaceSelection(formatMarkdownTable(table));
 }
 
 export default class TableBeautifierPlugin extends Plugin {
