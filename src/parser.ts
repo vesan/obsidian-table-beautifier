@@ -20,6 +20,11 @@ function isDataRow(line: string): boolean {
   return true;
 }
 
+function isBorderLine(line: string): boolean {
+  const trimmed = line.trim();
+  return trimmed.length > 0 && BORDER_LINE.test(trimmed);
+}
+
 function splitCells(line: string): string[] {
   const trimmed = line.trim();
 
@@ -34,20 +39,81 @@ function splitCells(line: string): string[] {
   return cells.map((cell) => cell.trim());
 }
 
+// A logical row may be word-wrapped across several physical lines. Merge them
+// column by column, joining the non-empty fragments with a single space.
+function mergeGroup(group: string[]): string[] {
+  const lineCells = group.map(splitCells);
+  const columnCount = Math.max(...lineCells.map((cells) => cells.length));
+
+  const merged: string[] = [];
+  for (let col = 0; col < columnCount; col++) {
+    const fragments = lineCells
+      .map((cells) => cells[col] ?? "")
+      .filter((fragment) => fragment.length > 0);
+    merged.push(fragments.join(" "));
+  }
+  return merged;
+}
+
+// Split physical data lines into groups separated by border lines. Each group
+// is the physical lines belonging to one logical row.
+function groupDataLines(lines: string[]): { groups: string[][]; hasBorder: boolean } {
+  const groups: string[][] = [];
+  let current: string[] = [];
+  let hasBorder = false;
+
+  const flush = () => {
+    if (current.length > 0) {
+      groups.push(current);
+      current = [];
+    }
+  };
+
+  for (const line of lines) {
+    if (isDataRow(line)) {
+      current.push(line);
+    } else if (isBorderLine(line)) {
+      hasBorder = true;
+      flush();
+    } else {
+      flush();
+    }
+  }
+  flush();
+
+  return { groups, hasBorder };
+}
+
 export function parseTable(text: string): ParsedTable | null {
   const lines = text.split("\n");
+  const { groups, hasBorder } = groupDataLines(lines);
 
-  const dataRows = lines.filter(isDataRow);
+  // Turn groups into logical rows (one string[] per row).
+  let logicalRows: string[][];
 
-  if (dataRows.length < 2) return null;
+  if (!hasBorder) {
+    // No borders to delimit rows — each physical data line is its own row.
+    const dataLines = groups.flat();
+    logicalRows = dataLines.map((line) => splitCells(line));
+  } else {
+    let rowGroups = groups;
 
-  const allCells = dataRows.map(splitCells);
+    // Borders present but only one data group (header group + one data group):
+    // the table has no per-row separators, so each physical line is a row.
+    if (rowGroups.length === 2 && rowGroups[1].length > 1) {
+      rowGroups = [rowGroups[0], ...rowGroups[1].map((line) => [line])];
+    }
 
-  const columnCount = allCells[0].length;
+    logicalRows = rowGroups.map(mergeGroup);
+  }
+
+  if (logicalRows.length < 2) return null;
+
+  const columnCount = logicalRows[0].length;
   if (columnCount === 0) return null;
 
   // Validate consistent column count
-  const consistentRows = allCells.filter((row) => row.length === columnCount);
+  const consistentRows = logicalRows.filter((row) => row.length === columnCount);
   if (consistentRows.length < 2) return null;
 
   return {

@@ -89,6 +89,48 @@ describe("parseTable", () => {
     expect(result).toBeNull();
   });
 
+  it("merges multiline cells into one logical row per separator", () => {
+    const input = `┌────────────┬─────────────────────────┐
+│  Surface   │ Before (Apr 15 – this   │
+│            │           PR)           │
+├────────────┼─────────────────────────┤
+│ Main list  │ ✅ Yes                  │
+├────────────┼─────────────────────────┤
+│ Per-tmpl   │ ✅ Yes (the visible     │
+│            │ bug)                    │
+└────────────┴─────────────────────────┘`;
+
+    const result = parseTable(input);
+
+    expect(result).not.toBeNull();
+    expect(result!.headers).toEqual(["Surface", "Before (Apr 15 – this PR)"]);
+    expect(result!.rows).toEqual([
+      ["Main list", "✅ Yes"],
+      ["Per-tmpl", "✅ Yes (the visible bug)"],
+    ]);
+  });
+
+  it("merges a row whose first physical line is empty in some columns", () => {
+    const input = `┌────────────┬─────────────┐
+│  Surface   │ Net change  │
+├────────────┼─────────────┤
+│ Main list  │ unchanged   │
+├────────────┼─────────────┤
+│            │ fixed via   │
+│ Muokkaa    │ privileges  │
+│            │ demotion    │
+└────────────┴─────────────┘`;
+
+    const result = parseTable(input);
+
+    expect(result).not.toBeNull();
+    expect(result!.headers).toEqual(["Surface", "Net change"]);
+    expect(result!.rows).toEqual([
+      ["Main list", "unchanged"],
+      ["Muokkaa", "fixed via privileges demotion"],
+    ]);
+  });
+
   it("handles a three-column table", () => {
     const input = `┌──────┬──────┬──────┐
 │ A    │ B    │ C    │
