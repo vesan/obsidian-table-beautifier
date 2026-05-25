@@ -30,6 +30,11 @@ describe("looksLikeIdentifier", () => {
     expect(looksLikeIdentifier("admin")).toBe(false);
     expect(looksLikeIdentifier("hello")).toBe(false);
   });
+
+  it("detects colon-separated identifiers", () => {
+    expect(looksLikeIdentifier("Foo:Bar")).toBe(true);
+    expect(looksLikeIdentifier("namespace:type")).toBe(true);
+  });
 });
 
 describe("formatMarkdownTable", () => {
@@ -97,6 +102,30 @@ describe("formatMarkdownTable", () => {
 
     expect(result).not.toContain("`fixed via ShowableScope`");
     expect(result).toContain("fixed via ShowableScope");
+  });
+
+  it("does not wrap header values in backticks even when they look like identifiers", () => {
+    const table: ParsedTable = {
+      headers: ["MyClass", "Note"],
+      rows: [["plain", "text"]],
+    };
+
+    const result = formatMarkdownTable(table);
+    const headerLine = result.split("\n")[0];
+
+    expect(headerLine).toContain("MyClass");
+    expect(headerLine).not.toContain("`MyClass`");
+  });
+
+  it("formats a single-row table", () => {
+    const table: ParsedTable = {
+      headers: ["A", "B"],
+      rows: [["1", "2"]],
+    };
+
+    expect(formatMarkdownTable(table)).toBe(
+      "| A | B |\n| - | - |\n| 1 | 2 |"
+    );
   });
 
   it("handles empty cells", () => {

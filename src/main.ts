@@ -1,11 +1,6 @@
 import { Editor, Menu, Plugin } from "obsidian";
 import { convertSelection } from "./convert";
-
-const TABLE_HINT = /[│┌┬┐├┼┤└┴┘─]/;
-
-function looksLikeTable(text: string): boolean {
-  return TABLE_HINT.test(text) || /\+[-=]+\+/.test(text);
-}
+import { looksLikeTable } from "./detect";
 
 export default class TableBeautifierPlugin extends Plugin {
   onload() {

@@ -131,6 +131,75 @@ describe("parseTable", () => {
     ]);
   });
 
+  it("parses an ASCII table with = borders", () => {
+    const input = `+======+======+
+| Name | Age  |
++======+======+
+| Eve  | 22   |
++======+======+`;
+
+    const result = parseTable(input);
+
+    expect(result).not.toBeNull();
+    expect(result!.headers).toEqual(["Name", "Age"]);
+    expect(result!.rows).toEqual([["Eve", "22"]]);
+  });
+
+  it("parses an existing Markdown pipe table", () => {
+    const input = `| Name | Age |
+| ---- | --- |
+| Dana | 31  |
+| Erik | 28  |`;
+
+    const result = parseTable(input);
+
+    expect(result).not.toBeNull();
+    expect(result!.headers).toEqual(["Name", "Age"]);
+    expect(result!.rows).toEqual([
+      ["Dana", "31"],
+      ["Erik", "28"],
+    ]);
+  });
+
+  it("drops rows whose column count differs from the header", () => {
+    const input = `│ A │ B │
+│ 1 │ 2 │
+│ x │ y │ z │
+│ 3 │ 4 │`;
+
+    const result = parseTable(input);
+
+    expect(result).not.toBeNull();
+    expect(result!.headers).toEqual(["A", "B"]);
+    expect(result!.rows).toEqual([
+      ["1", "2"],
+      ["3", "4"],
+    ]);
+  });
+
+  it("handles mixed │ and | delimiters across lines", () => {
+    const input = `│ A │ B │
+| 1 | 2 |`;
+
+    const result = parseTable(input);
+
+    expect(result).not.toBeNull();
+    expect(result!.headers).toEqual(["A", "B"]);
+    expect(result!.rows).toEqual([["1", "2"]]);
+  });
+
+  it("tolerates blank lines between data rows when no border is present", () => {
+    const input = `│ A │ B │
+
+│ 1 │ 2 │`;
+
+    const result = parseTable(input);
+
+    expect(result).not.toBeNull();
+    expect(result!.headers).toEqual(["A", "B"]);
+    expect(result!.rows).toEqual([["1", "2"]]);
+  });
+
   it("handles a three-column table", () => {
     const input = `┌──────┬──────┬──────┐
 │ A    │ B    │ C    │
