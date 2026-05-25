@@ -16,4 +16,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm test
+      - run: npm run test:coverage
+
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            LINE=$(jq -r '.total.lines.pct' coverage/coverage-summary.json)
+            echo "## Code Coverage" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Line coverage: ${LINE}%**" >> $GITHUB_STEP_SUMMARY
+          fi

@@ -82,4 +82,49 @@ describe("convertSelection", () => {
 
     expect(editor.getValue()).toBe(doc);
   });
+
+  it("does nothing when the selection is empty", () => {
+    const doc = "│ A │ B │\n│ 1 │ 2 │";
+    const editor = new FakeEditor(doc, { line: 0, ch: 5 }, { line: 0, ch: 5 });
+
+    convertSelection(editor as unknown as Editor);
+
+    expect(editor.getValue()).toBe(doc);
+  });
+
+  it("trims the trailing line when the selection ends at column 0 of the next line", () => {
+    // Mimics a triple-click drag: selection extends through "\n" onto a new line.
+    const doc =
+      "┌──────┬──────┐\n" +
+      "│ A    │ B    │\n" +
+      "├──────┼──────┤\n" +
+      "│ 1    │ 2    │\n" +
+      "└──────┴──────┘\n" +
+      "after";
+    const editor = new FakeEditor(doc, { line: 0, ch: 0 }, { line: 5, ch: 0 });
+
+    convertSelection(editor as unknown as Editor);
+
+    expect(editor.getValue()).toBe(
+      "| A | B |\n" + "| - | - |\n" + "| 1 | 2 |\n" + "after"
+    );
+  });
+
+  it("preserves text before and after a table embedded mid-document", () => {
+    const doc =
+      "before\n" +
+      "┌──────┬──────┐\n" +
+      "│ A    │ B    │\n" +
+      "├──────┼──────┤\n" +
+      "│ 1    │ 2    │\n" +
+      "└──────┴──────┘\n" +
+      "after";
+    const editor = new FakeEditor(doc, { line: 1, ch: 0 }, { line: 5, ch: 15 });
+
+    convertSelection(editor as unknown as Editor);
+
+    expect(editor.getValue()).toBe(
+      "before\n" + "| A | B |\n" + "| - | - |\n" + "| 1 | 2 |\n" + "after"
+    );
+  });
 });
